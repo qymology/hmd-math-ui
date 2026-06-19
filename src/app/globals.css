@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+@theme {
+  /* HMDM FMIPA UI brand palette: maroon + gold */
+  --color-bg: #160a0a;
+  --color-surface: #20100f;
+  --color-surface-2: #2c1716;
+  --color-border: #43211f;
+  --color-fg: #f4ece2;
+  --color-muted: #b8a097;
+  --color-accent: #e3b657;
+  --color-accent-soft: #f0d391;
+  --color-maroon: #8c1d24;
+  --color-maroon-soft: #b5333a;
+
+  --font-display: var(--font-playfair), ui-serif, Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* {
+  border-color: var(--color-border);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: #2a0d0d;
+}
+
+/* Cosmic backdrop: layered radial glows + faint grid */
+.cosmic-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cosmic-bg::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(40rem 40rem at 72% -8%, rgba(227, 182, 87, 0.16), transparent 60%),
+    radial-gradient(36rem 36rem at 8% 12%, rgba(140, 29, 36, 0.35), transparent 60%),
+    radial-gradient(50rem 50rem at 50% 120%, rgba(140, 29, 36, 0.28), transparent 62%);
+}
+.grid-overlay {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black 30%, transparent 80%);
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 0.7; }
+}
+.star {
+  position: absolute;
+  border-radius: 9999px;
+  background: #fff;
+  animation: twinkle 4s ease-in-out infinite;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rise {
+  animation: rise 0.9s var(--ease-out-expo) both;
+}
+
+/* Marquee: program kerja bergerak horizontal (autoscroll, pause on hover) */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee {
+  position: relative;
+  overflow: hidden;
+  /* fade tepi kiri-kanan */
+  mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 45s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+}
+
+/* Hero math-formula spotlight — rumus ter-etsa samar, tersingkap di sekitar kursor */
+.formula-field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  /* posisi kursor (px relatif ke field); default tengah */
+  --mx: 50%;
+  --my: 40%;
+  --active: 0;
+  /* radius singkapan */
+  --r: 220px;
+}
+.formula-layer {
+  position: absolute;
+  inset: 0;
+}
+.formula-layer span {
+  position: absolute;
+  white-space: nowrap;
+  line-height: 1;
+  will-change: transform;
+}
+/* lapisan dasar: rumus samar tercetak di mana-mana */
+.formula-base {
+  color: rgba(240, 211, 145, 0.07);
+}
+/* lapisan tersingkap: emas lebih terang, hanya tampak di lingkaran sekitar kursor */
+.formula-reveal {
+  color: rgba(240, 211, 145, 0.5);
+  opacity: var(--active);
+  transition: opacity 0.4s ease;
+  mask-image: radial-gradient(
+    circle var(--r) at var(--mx) var(--my),
+    rgba(0, 0, 0, 0.9) 0%,
+    rgba(0, 0, 0, 0.35) 45%,
+    transparent 75%
+  );
+  -webkit-mask-image: radial-gradient(
+    circle var(--r) at var(--mx) var(--my),
+    rgba(0, 0, 0, 0.9) 0%,
+    rgba(0, 0, 0, 0.35) 45%,
+    transparent 75%
+  );
+}
+/* glow emas lembut yang mengikuti kursor */
+.formula-glow {
+  position: absolute;
+  inset: 0;
+  opacity: var(--active);
+  transition: opacity 0.4s ease;
+  background: radial-gradient(
+    circle 260px at var(--mx) var(--my),
+    rgba(227, 182, 87, 0.1),
+    transparent 70%
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  .formula-reveal,
+  .formula-glow { opacity: 0; }
+}
+
+/* input/select seragam di form akun & jadwal (v2) */
+.inp {
+  @apply w-full rounded-xl border border-border bg-surface-2 px-3.5 py-2.5 text-sm outline-none transition-colors placeholder:text-muted focus:border-accent/60;
+}
