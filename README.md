@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Situs HMDM FMIPA UI 2026
 
-## Getting Started
+Website resmi **Himpunan Mahasiswa Departemen Matematika FMIPA Universitas Indonesia** — _Bersatu Dobrak Limitasi._
 
-First, run the development server:
+🔗 **Live:** https://hmd-math-ui.vercel.app
+
+## Fitur
+
+- **Profil himpunan** — struktur 13 departemen/biro + halaman detail per unit, bagan pengurus inti, program kerja + halaman detail per proker
+- **Database Radian** — arsip soal ujian yang bisa difilter & dipratinjau (upload khusus email UI)
+- **Admin dashboard** (`/admin`) — pengurus terdaftar bisa mengedit konten (deskripsi, tugas, proker, foto, kontak) langsung dari browser, **tanpa perlu deploy ulang**
+- **Asisten kuliah** (`/akun`) — profil & jadwal kuliah per mahasiswa
+
+## Teknologi
+
+- [Next.js 16](https://nextjs.org) (App Router, Turbopack) + TypeScript
+- [Tailwind CSS v4](https://tailwindcss.com)
+- [Supabase](https://supabase.com) — auth magic-link, database (RLS), storage
+
+## Menjalankan secara lokal
 
 ```bash
+git clone https://github.com/qymology/hmd-math-ui.git
+cd hmd-math-ui
+npm install
+cp .env.example .env.local   # lihat catatan di bawah
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+> **Env:** nilai di `.env.example` adalah _anon key_ publik Supabase (memang dikirim ke browser; data dilindungi RLS). Kalau nilainya sudah berubah, minta ke pengelola atau lihat Vercel → Settings → Environment Variables.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Struktur penting
 
-## Learn More
+| Lokasi | Isi |
+|---|---|
+| `src/lib/data.ts` | **Data inti** — struktur divisi, nama pengurus, program kerja. Sebagian besar revisi konten statis terjadi di sini. |
+| `src/lib/konten.ts` | Penggabung data statis + override dari Supabase (hasil edit di `/admin`) |
+| `src/app/` | Halaman (App Router): `/` `/struktur/[slug]` `/program-kerja/[slug]` `/database-radian` `/admin` dll. |
+| `src/components/` | Komponen UI (navbar, footer, kartu, editor admin, dll.) |
+| `src/app/globals.css` | Design system: palet maroon+emas, tombol, kartu, animasi |
+| `supabase/*.sql` | Skema database + RLS. Jalankan di Supabase → SQL Editor bila setup project baru. |
 
-To learn more about Next.js, take a look at the following resources:
+### Aturan penting konten
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Jangan mengarang data.** Nama pengurus, deskripsi divisi, dan program kerja harus berasal dari sumber resmi (Grand Design / keputusan pengurus). Kalau belum ada datanya, biarkan kosong atau beri placeholder yang jelas.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Konten dinamis vs statis
 
-## Deploy on Vercel
+- **Lewat `/admin`** (tanpa coding, tanpa deploy): deskripsi divisi, tugas & fungsi, proker + foto, kontak pengurus, foto BPH, status/galeri/tautan proker. Akses diatur tabel `admins` di Supabase.
+- **Lewat kode** (perlu deploy): struktur/nama pengurus (`src/lib/data.ts`), tampilan, halaman baru.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deploy
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Push / merge ke branch `main` → **Vercel otomatis build & deploy** (±1–2 menit). Tidak ada langkah manual.
+
+Konfigurasi Vercel: env `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+Konfigurasi Supabase: Authentication → URL Configuration harus memuat domain situs (untuk magic-link).
+
+## Cara berkontribusi
+
+1. Buat branch: `git checkout -b fitur/nama-fitur`
+2. Kerjakan perubahan, lalu pastikan lolos: `npx tsc --noEmit` dan `npm run build`
+3. Push branch & buka Pull Request ke `main`
+4. Setelah di-merge, otomatis tayang
+
+> Butuh akses push? Minta ditambahkan sebagai collaborator ke pengelola repo. Kontributor luar bisa fork + PR.
