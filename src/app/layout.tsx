@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Playfair_Display, Inter } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
+import { ScrollReveal } from "@/components/scroll-reveal";
 
 const playfair = Playfair_Display({
   variable: "--font-playfair",
@@ -34,6 +35,8 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <AuthProvider>{children}</AuthProvider>
+        <ScrollReveal />
+        <div className="grain" aria-hidden="true" />
       </body>
     </html>
   );

@@ -18,7 +18,7 @@ function Card({
   return (
     <Link
       href={`/program-kerja/${id}`}
-      className="mx-3 flex w-80 shrink-0 flex-col rounded-2xl border border-border bg-surface-2 p-6 transition-colors hover:border-accent/50"
+      className="card-lift mx-3 flex w-80 shrink-0 flex-col rounded-2xl border border-border bg-surface-2 p-6"
     >
       <div className="flex items-center justify-between">
         <span className="inline-flex items-center gap-2 rounded-full border border-accent/40 px-3 py-1 text-[11px] font-semibold tracking-wide text-accent">

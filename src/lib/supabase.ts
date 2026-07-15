@@ -11,6 +11,16 @@ export function isUiEmail(email?: string | null): boolean {
   return !!email && email.toLowerCase().trim().endsWith(ALLOWED_EMAIL_SUFFIX);
 }
 
+// Akun resmi himpunan yang boleh login meski bukan email UI.
+// (Fitur khusus mahasiswa — jadwal, upload soal — tetap terkunci email UI
+// oleh RLS di database; akses admin diatur lewat tabel `admins`.)
+export const EXTRA_LOGIN_EMAILS = ["bersatudobraklimitasi@gmail.com"];
+
+export function isAllowedLoginEmail(email?: string | null): boolean {
+  const e = (email ?? "").toLowerCase().trim();
+  return isUiEmail(e) || EXTRA_LOGIN_EMAILS.includes(e);
+}
+
 export const supabase = createClient(url, anonKey);
 
 export const PRODI_LIST = [

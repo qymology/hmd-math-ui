@@ -17,6 +17,7 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 * {
@@ -40,7 +41,29 @@ body {
   color: #2a0d0d;
 }
 
-/* Cosmic backdrop: layered radial glows + faint grid */
+/* Fokus keyboard yang jelas namun elegan */
+:focus-visible {
+  outline: 2px solid rgba(227, 182, 87, 0.7);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Scrollbar tipis senada tema */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #3a1d1b;
+  border-radius: 8px;
+  border: 2px solid var(--color-bg);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #55302c;
+}
+
+/* ---------------------------------------------------------------- */
+/* Latar: cosmic backdrop berlapis + grid samar + grain             */
+/* ---------------------------------------------------------------- */
 .cosmic-bg {
   position: absolute;
   inset: 0;
@@ -55,7 +78,16 @@ body {
     radial-gradient(40rem 40rem at 72% -8%, rgba(227, 182, 87, 0.16), transparent 60%),
     radial-gradient(36rem 36rem at 8% 12%, rgba(140, 29, 36, 0.35), transparent 60%),
     radial-gradient(50rem 50rem at 50% 120%, rgba(140, 29, 36, 0.28), transparent 62%);
+  animation: ambient-drift 26s ease-in-out infinite alternate;
 }
+@keyframes ambient-drift {
+  from { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+  to { transform: translate3d(1.5%, 1.2%, 0) scale(1.04); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cosmic-bg::before { animation: none; }
+}
+
 .grid-overlay {
   position: absolute;
   inset: 0;
@@ -64,6 +96,17 @@ body {
     linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black 30%, transparent 80%);
+}
+
+/* Grain halus di seluruh halaman — menghilangkan rasa "flat digital" */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
 }
 
 @keyframes twinkle {
@@ -77,6 +120,9 @@ body {
   animation: twinkle 4s ease-in-out infinite;
 }
 
+/* ---------------------------------------------------------------- */
+/* Motion: entrance + scroll reveal                                  */
+/* ---------------------------------------------------------------- */
 @keyframes rise {
   from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: translateY(0); }
@@ -85,7 +131,30 @@ body {
   animation: rise 0.9s var(--ease-out-expo) both;
 }
 
-/* Marquee: program kerja bergerak horizontal (autoscroll, pause on hover) */
+/* Scroll reveal: elemen [data-reveal] disembunyikan oleh JS (progressive
+   enhancement — tanpa JS tetap tampil), lalu muncul saat masuk viewport. */
+[data-reveal].reveal-pre {
+  opacity: 0;
+  transform: translateY(22px);
+}
+[data-reveal].reveal-in {
+  opacity: 1;
+  transform: translateY(0);
+  transition-property: opacity, transform;
+  transition-duration: 0.8s;
+  transition-timing-function: var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0s);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal].reveal-pre {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Marquee: program kerja bergerak horizontal                        */
+/* ---------------------------------------------------------------- */
 @keyframes marquee {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
@@ -108,7 +177,9 @@ body {
   .marquee-track { animation: none; }
 }
 
-/* Hero math-formula spotlight — rumus ter-etsa samar, tersingkap di sekitar kursor */
+/* ---------------------------------------------------------------- */
+/* Hero math-formula spotlight                                       */
+/* ---------------------------------------------------------------- */
 .formula-field {
   position: absolute;
   inset: 0;
@@ -168,6 +239,184 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .formula-reveal,
   .formula-glow { opacity: 0; }
+}
+
+/* ---------------------------------------------------------------- */
+/* Komponen: tombol, kartu, glass                                    */
+/* ---------------------------------------------------------------- */
+
+/* Tombol emas utama: layered shadow + light sweep saat hover */
+.btn-gold {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #ecc36a, var(--color-accent) 55%, #cf9e3f);
+  color: #2a0d0d;
+  font-weight: 600;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.25) inset,
+    0 -1px 0 rgba(0, 0, 0, 0.18) inset,
+    0 2px 6px rgba(0, 0, 0, 0.35),
+    0 8px 24px -8px rgba(227, 182, 87, 0.35);
+  transition:
+    transform 0.22s var(--ease-smooth),
+    box-shadow 0.22s var(--ease-smooth);
+}
+.btn-gold::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.7s var(--ease-smooth);
+}
+.btn-gold:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.28) inset,
+    0 -1px 0 rgba(0, 0, 0, 0.18) inset,
+    0 4px 10px rgba(0, 0, 0, 0.4),
+    0 14px 34px -8px rgba(227, 182, 87, 0.45);
+}
+.btn-gold:hover::after {
+  transform: translateX(120%);
+}
+.btn-gold:active {
+  transform: translateY(0) scale(0.99);
+  transition-duration: 0.1s;
+}
+
+/* Tombol sekunder: glass tipis */
+.btn-ghost {
+  border-radius: 9999px;
+  border: 1px solid rgba(227, 182, 87, 0.22);
+  background: rgba(44, 23, 22, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-weight: 600;
+  transition:
+    border-color 0.22s var(--ease-smooth),
+    background-color 0.22s var(--ease-smooth),
+    transform 0.22s var(--ease-smooth),
+    box-shadow 0.22s var(--ease-smooth);
+}
+.btn-ghost:hover {
+  border-color: rgba(227, 182, 87, 0.45);
+  background: rgba(44, 23, 22, 0.75);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.55);
+}
+.btn-ghost:active {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-gold,
+  .btn-ghost,
+  .btn-gold::after {
+    transition: none;
+  }
+}
+
+/* Kartu premium: lift + border glow + top sheen */
+.card-lift {
+  position: relative;
+  transition:
+    transform 0.26s var(--ease-smooth),
+    border-color 0.26s var(--ease-smooth),
+    box-shadow 0.26s var(--ease-smooth);
+}
+.card-lift::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 50% at 50% -10%, rgba(227, 182, 87, 0.1), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.26s var(--ease-smooth);
+}
+.card-lift:hover {
+  transform: translateY(-4px);
+  border-color: rgba(227, 182, 87, 0.4);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.35),
+    0 20px 44px -18px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(227, 182, 87, 0.06);
+}
+.card-lift:hover::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-lift,
+  .card-lift::before {
+    transition: none;
+  }
+  .card-lift:hover {
+    transform: none;
+  }
+}
+
+/* Panel glass */
+.glass {
+  background: rgba(28, 14, 13, 0.82);
+  backdrop-filter: blur(22px) saturate(1.2);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  border: 1px solid rgba(67, 33, 31, 0.9);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 12px 40px -18px rgba(0, 0, 0, 0.6);
+}
+
+/* Garis aksen tipis di atas section (hairline emas memudar) */
+.hairline-gold {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(227, 182, 87, 0.35),
+    transparent
+  );
+}
+
+/* Angka statistik: gradasi emas */
+.stat-number {
+  background: linear-gradient(180deg, var(--color-accent-soft), var(--color-accent) 60%, #c9973a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Indikator scroll di hero */
+@keyframes scroll-hint {
+  0%, 100% { transform: translateY(0); opacity: 0.9; }
+  50% { transform: translateY(6px); opacity: 0.4; }
+}
+.scroll-hint {
+  animation: scroll-hint 2.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hint { animation: none; }
+}
+
+/* Float lembut untuk elemen dekoratif (mis. mock preview) */
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.float-soft {
+  animation: float-soft 7s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .float-soft { animation: none; }
 }
 
 /* input/select seragam di form akun & jadwal (v2) */

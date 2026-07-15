@@ -1,7 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { supabase, isUiEmail, ALLOWED_EMAIL_SUFFIX } from "@/lib/supabase";
+import {
+  supabase,
+  isAllowedLoginEmail,
+  ALLOWED_EMAIL_SUFFIX,
+} from "@/lib/supabase";
 
 export function MagicLinkForm({
   title = "Masuk dengan email UI",
@@ -19,7 +23,7 @@ export function MagicLinkForm({
     e.preventDefault();
     setError(null);
     const target = email.trim().toLowerCase();
-    if (!isUiEmail(target)) {
+    if (!isAllowedLoginEmail(target)) {
       setError(`Gunakan email UI kamu (diakhiri ${ALLOWED_EMAIL_SUFFIX}).`);
       return;
     }
